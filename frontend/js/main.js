@@ -17,11 +17,24 @@ async function includeSections() {
     }
   }));
 
+  hideExpiredContent();
+
   document.querySelectorAll('[data-system-link]').forEach((link) => {
     link.setAttribute('href', SISAPEC_SYSTEM_URL);
   });
 
   document.dispatchEvent(new CustomEvent('sisapec:sections-ready'));
+}
+
+// Esconde avisos com prazo (ex.: eventos) depois do fim do dia em data-show-until="AAAA-MM-DD".
+function hideExpiredContent() {
+  const now = new Date();
+  document.querySelectorAll('[data-show-until]').forEach((el) => {
+    const [year, month, day] = el.getAttribute('data-show-until').split('-').map(Number);
+    if (!year || !month || !day) return;
+    const endOfDay = new Date(year, month - 1, day, 23, 59, 59);
+    if (now > endOfDay) (el.closest('[data-include]') || el).remove();
+  });
 }
 
 document.addEventListener('DOMContentLoaded', includeSections);
